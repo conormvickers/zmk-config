@@ -5,7 +5,7 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: main
+      revision: 4de313367288aad5aeaa1243890e40dc813f7008  # pinned 2026-11-22; boards are flashed with this version
       import: app/west.yml
   self:
     path: config

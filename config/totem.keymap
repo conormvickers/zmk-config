@@ -18,13 +18,17 @@
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 20    // default: 10
 #include <dt-bindings/zmk/pointing.h>
 
+// Mouse jump (Function Layer): one tap moves the cursor a fixed, large distance.
+// Distance grows with both values; raise JUMP_SPEED for bigger jumps.
+#define JUMP_SPEED 6000  // cursor speed during the jump (normal hold speed is 1500)
+#define JUMP_MS    200   // how long the jump lasts, in ms
+
 #define Base        0
 #define Nav         1
 #define Sym         2
-#define Fun         3
-#define Game        4
-#define Gameplus    5
-
+#define Game        3
+#define Fun         4
+#define FunctionLayer 5
 &mt {
     quick-tap-ms = <100>;
     global-quick-tap;
@@ -50,6 +54,39 @@
             global-quick-tap;
             bindings = <&kp>, <&kp>;
         };
+
+    };
+
+    // Mouse jumps: a single key press moves the cursor for JUMP_MS at JUMP_SPEED, then stops.
+    macros {
+        jump_up: jump_up {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <JUMP_MS>;
+            bindings = <&macro_tap &mmv MOVE_Y(-JUMP_SPEED)>;
+        };
+        jump_down: jump_down {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <JUMP_MS>;
+            bindings = <&macro_tap &mmv MOVE_Y(JUMP_SPEED)>;
+        };
+        jump_left: jump_left {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <JUMP_MS>;
+            bindings = <&macro_tap &mmv MOVE_X(-JUMP_SPEED)>;
+        };
+        jump_right: jump_right {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <JUMP_MS>;
+            bindings = <&macro_tap &mmv MOVE_X(JUMP_SPEED)>;
+        };
     };
 
     combos { compatible = "zmk,combos"; };
@@ -57,63 +94,64 @@
     keymap {
         compatible = "zmk,keymap";
 
+
         Base {
             display-name = "Base";
             bindings = <
-              &kp Q       &kp W       &kp E          &kp R         &kp T        &kp Y    &kp U        &kp I        &kp O       &kp P
-              &kp A       &kp S       &kp D          &kp F         &kp G        &kp H    &kp J        &kp K        &kp L       &kp SEMICOLON
-&kp LEFT_GUI  &kp Z       &kp X       &kp C          &kp V         &kp B        &kp N    &kp M        &kp COMMA    &kp DOT     &kp SLASH           &kp APOSTROPHE
-                                      &kp LEFT_CONTROL  &kp RETURN     &mo  1   &mo 2  &kp SPACE   &kp RSHIFT
+                             &kp Q            &kp W            &kp E            &kp R            &kp T            &kp Y            &kp U            &kp I            &kp O            &kp P
+                             &kp A            &kp S            &kp D            &kp F            &kp G            &kp H            &kp J            &kp K            &kp L            &kp SEMICOLON
+            &kp LEFT_GUI     &kp Z            &kp X            &kp C            &kp V            &kp B            &kp N            &kp M            &kp COMMA        &kp DOT          &kp SLASH        &kp APOSTROPHE
+                                                               &kp LEFT_CONTROL &kp RETURN       &mo 1            &mo 2            &kp SPACE        &kp RSHIFT
             >;
         };
 
         Nav {
             display-name = "Nav";
             bindings = <
-              &kp NUMBER_1      &kp NUMBER_2    &kp NUMBER_3    &kp NUMBER_4        &kp NUMBER_5    &kp NUMBER_6    &kp NUMBER_7  &kp NUMBER_8  &kp NUMBER_9  &kp NUMBER_0
-              &kp ESCAPE        &kp LSHIFT      &kp TAB         &kp KP_EQUAL        &kp KP_EQUAL    &kp HOME        &kp UP      &kp END  &kp NUMBER_6  &kp APOS
-&kp LEFT_ALT  &kp DEL           &trans       &trans          &kp MINUS            &kp LPAR        &kp RPAR        &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp KP_MULTIPLY  &kp BACKSLASH
-                                         &trans        &trans     &trans      &trans    &kp BSPC        &trans
+                            &kp NUMBER_1    &kp NUMBER_2    &kp NUMBER_3    &kp NUMBER_4    &kp NUMBER_5    &kp NUMBER_6    &kp NUMBER_7    &kp NUMBER_8    &kp NUMBER_9    &kp NUMBER_0
+                            &kp ESCAPE      &kp LEFT_SHIFT  &kp TAB         &kp KP_EQUAL    &kp EQUAL       &kp HOME        &kp UP          &kp END         &kp NUMBER_6    &kp APOSTROPHE
+            &kp LEFT_ALT    &kp DEL         &trans          &trans          &kp GRAVE       &kp MINUS       &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW &kp NUMBER_3    &kp KP_MULTIPLY &kp BACKSLASH
+                                                            &trans          &trans          &trans          &mo 5           &kp BSPC        &trans
             >;
         };
 
-         Sym {
+        Sym {
             display-name = "Sym";
             bindings = <
-                &kp EXCL  &kp AT  &kp HASH  &kp DOLLAR  &kp PERCENT    &kp CARET  &kp AMPERSAND  &kp KP_ASTERISK  &kp LPAR  &kp RPAR
-                &trans    &trans  &trans    &trans      &msc SCRL_UP         &mkp MB1     &mmv MOVE_UP         &mkp MB2     &kp LEFT_BRACKET   &kp RIGHT_BRACKET
-&studio_unlock  &trans    &trans  &trans    &trans      &msc SCRL_DOWN         &mmv MOVE_LEFT  &mmv MOVE_DOWN      &mmv MOVE_RIGHT          &kp LEFT_BRACE   &kp RIGHT_BRACE  &kp HOME
-                                  &trans    &trans      &trans         &trans     &trans         &trans
+                             &kp LS(NUMBER_1) &kp LS(NUMBER_2) &kp LS(NUMBER_3) &kp LS(NUMBER_4) &kp LS(NUMBER_5) &kp LS(NUMBER_6) &kp LS(NUMBER_7) &kp LS(NUMBER_8) &kp LS(NUMBER_9) &kp LS(NUMBER_0)
+                             &kp F11          &kp F2           &kp LEFT_SHIFT   &kp PRINTSCREEN  &msc SCRL_UP     &mkp MB1         &mmv MOVE_UP     &mkp MB2         &kp LEFT_BRACKET &kp RIGHT_BRACKET
+            &studio_unlock   &tog 3           &trans           &trans           &trans           &msc SCRL_DOWN   &mmv MOVE_LEFT   &mmv MOVE_DOWN   &mmv MOVE_RIGHT&kp LS(LEFT_BRACKET) &kp LS(RIGHT_BRACKET) &kp GRAVE
+                                                               &trans           &trans           &mo 5            &trans           &trans           &trans
+            >;
+        };
+
+        Game {
+            display-name = "Game";
+            bindings = <
+                             &kp TAB          &kp Q            &kp W            &kp E            &kp R            &trans           &trans           &trans           &trans           &trans
+                             &kp LEFT_SHIFT   &kp A            &kp S            &kp D            &kp F            &trans           &trans           &trans           &trans           &trans
+            &kp ESCAPE       &kp Z            &kp X            &kp C            &kp V            &kp B            &trans           &trans           &trans           &trans           &trans           &tog 3
+                                                               &kp LEFT_CONTROL &kp SPACE        &mo 4            &trans           &trans           &trans
             >;
         };
 
         Fun {
             display-name = "Fun";
             bindings = <
-        &bootloader  &trans  &trans  &trans  &trans   &trans  &trans  &trans  &kp END  &kp F1
-        &trans       &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans   &kp F10
-&trans  &trans       &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans   &kp F20  &kp F7
-                             &trans  &trans  &trans    &trans  &trans  &trans
+                         &kp NUMBER_1 &kp NUMBER_2 &kp NUMBER_3 &kp NUMBER_4 &kp NUMBER_5 &trans       &trans       &trans       &kp END      &kp F1
+                         &trans       &trans       &trans       &trans       &trans       &trans       &trans       &trans       &trans       &kp F10
+            &mo 5        &trans       &trans       &trans       &trans       &trans       &trans       &trans       &trans       &trans       &kp F20      &kp F7
+                                                   &trans       &trans       &trans       &trans       &trans       &trans
             >;
         };
 
-        Gaming {
-            display-name = "Game";
+        Function_Layer {
+            display-name = "Function Layer";
             bindings = <
-            &kp Z           &kp X  &kp C      &kp V         &sl 5     &trans  &trans  &trans  &trans  &trans
-            &kp TAB         &kp Q  &kp W      &kp E         &kp R     &trans  &trans  &trans  &trans  &trans
-&kp ESCAPE  &kp LEFT_SHIFT  &kp A  &kp S      &kp D         &kp F     &trans  &trans  &trans  &trans  &trans  &trans
-                                   &kp LCTRL  &kp LEFT_ALT  &trans    &trans  &trans  &trans
-            >;
-        };
-
-        Gaming+ {
-            display-name = "Game+";
-            bindings = <
-        &kp F10  &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp T     &kp RA(RC(Y))  &kp RA(RC(U))  &trans  &trans  &kp LC(RA(DEL))
-        &kp L    &kp O         &kp Y         &kp K         &kp G     &kp F5         &kp F7         &trans  &trans  &kp F12
-&trans  &to 0    &trans        &trans        &trans        &trans    &trans         &trans         &trans  &trans  &kp F22          &kp LA(F4)
-                               &kp J         &kp I         &kp M     &trans         &trans         &trans
+                             &kp F1           &kp F2           &kp F3           &kp F4           &kp F5           &kp F6           &kp F7           &kp F8           &kp F9           &kp F10
+                             &kp C_VOLUME_DOWN &kp C_VOLUME_UP &kp C_PLAY_PAUSE &trans          &trans           &trans           &jump_up         &trans           &trans           &trans
+            &trans           &trans           &trans           &trans           &trans           &trans           &jump_left       &jump_down       &jump_right      &trans           &trans           &kp F11
+                                                               &trans           &trans           &trans           &trans           &trans           &trans
             >;
         };
     };

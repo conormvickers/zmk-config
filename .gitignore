@@ -1,0 +1,10 @@
+.west/
+.venv/
+zmk/
+zephyr/
+modules/
+bootloader/
+tools/
+optional/
+build/
+firmware/
