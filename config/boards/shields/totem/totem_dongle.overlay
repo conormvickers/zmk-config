@@ -15,3 +15,11 @@
          , <&xiao_d 4 GPIO_ACTIVE_HIGH>
          ;
  };
+
+/* The dongle runs on USB with no battery: don't report its own (meaningless) level.
+   Peripheral battery levels are still proxied. */
+/ {
+    chosen {
+        /delete-property/ zmk,battery;
+    };
+};
